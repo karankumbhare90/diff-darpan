@@ -73,10 +73,12 @@ export function ReviewsClient({
   reviews,
   nowMs,
   availableRepositories = [],
+  availableAuthors = [],
 }: {
   reviews: ReviewRow[];
   nowMs: number;
   availableRepositories?: string[];
+  availableAuthors?: string[];
 }) {
   const [repoFilter, setRepoFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -91,8 +93,11 @@ export function ReviewsClient({
     [availableRepositories, reviews]
   );
   const authors = useMemo(
-    () => Array.from(new Set(reviews.map((r) => r.author))).sort(),
-    [reviews]
+    () =>
+      Array.from(
+        new Set([...availableAuthors, ...reviews.map((r) => r.author)])
+      ).sort(),
+    [availableAuthors, reviews]
   );
 
   const filtered = useMemo(() => {

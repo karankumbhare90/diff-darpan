@@ -8,10 +8,12 @@ async function getReviewsData(): Promise<{
   rows: ReviewRow[];
   nowMs: number;
   availableRepositories: string[];
+  availableAuthors: string[];
 }> {
   const nowMs = Date.now();
   const session = await getServerSession(authOptions);
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
+  const availableAuthors = session?.user?.name ? [session.user.name] : [];
 
   let availableRepositories: string[] = [];
   if (accessToken) {
@@ -60,19 +62,21 @@ async function getReviewsData(): Promise<{
       checkConclusion: r.checkConclusion,
       createdAt: r.createdAt.toISOString(),
     }));
-    return { rows, nowMs, availableRepositories };
+    return { rows, nowMs, availableRepositories, availableAuthors };
   } catch {
-    return { rows: [], nowMs, availableRepositories };
+    return { rows: [], nowMs, availableRepositories, availableAuthors };
   }
 }
 
 async function ReviewsContent() {
-  const { rows, nowMs, availableRepositories } = await getReviewsData();
+  const { rows, nowMs, availableRepositories, availableAuthors } =
+    await getReviewsData();
   return (
     <ReviewsClient
       reviews={rows}
       nowMs={nowMs}
       availableRepositories={availableRepositories}
+      availableAuthors={availableAuthors}
     />
   );
 }
