@@ -1,82 +1,81 @@
-import { AlertCircle, AlertTriangle, Info } from "lucide-react";
+import { Suspense } from "react";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
-import type { Severity } from "@/lib/review/types";
+import { RulesClient, type RuleViewItem } from "@/components/rules/RulesClient";
 
-function SeverityBadge({ severity }: { severity: Severity }) {
-  if (severity === "error") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-destructive-bg text-destructive border border-destructive-border text-[12px] font-medium">
-        <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.8} />
-        Error
-      </span>
-    );
+const FIXTURES: Record<string, { failing: string; clean: string }> = {
+  "security/no-dangerously-set-inner-html": {
+    failing: `<div dangerouslySetInnerHTML={{ __html: userInput }} />`,
+    clean: `<div>{userInput}</div>`,
+  },
+  "security/no-target-blank-without-rel": {
+    failing: `<a href="https://example.com" target="_blank">Open</a>`,
+    clean: `<a href="https://example.com" target="_blank" rel="noreferrer">Open</a>`,
+  },
+  "a11y/img-alt": {
+    failing: `<img src="/avatar.png" />`,
+    clean: `<img src="/avatar.png" alt="User avatar" />`,
+  },
+  "ts/no-explicit-any": {
+    failing: `const payload: any = response.data;`,
+    clean: `const payload: unknown = response.data;`,
+  },
+  "react/no-console-in-component": {
+    failing: `console.log("debug", props);`,
+    clean: `// Debug logs removed before merge`,
+  },
+};
+
+async function RulesContent() {
+  const session = await getServerSession(authOptions);
+  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
+
+  let repositories: string[] = [];
+  if (accessToken) {
+    try {
+      const res = await fetch(
+        "https://api.github.com/user/repos?sort=updated&per_page=10",
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/vnd.github+json",
+          },
+          next: { revalidate: 60 },
+        }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as Array<{ full_name: string }>;
+        repositories = data.map((r) => r.full_name);
+      }
+    } catch {
+      repositories = [];
+    }
   }
-  if (severity === "warning") {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-bg text-warning border border-warning-border text-[12px] font-medium">
-        <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.8} />
-        Warning
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-info-bg text-info border border-info-border text-[12px] font-medium">
-      <Info className="w-3.5 h-3.5" strokeWidth={1.8} />
-      Suggestion
-    </span>
-  );
+
+  const rules: RuleViewItem[] = MVP_RULES.map((r) => ({
+    id: r.id,
+    category: r.category,
+    defaultSeverity: r.defaultSeverity,
+    description: r.description,
+    failingFixture: FIXTURES[r.id]?.failing ?? "// Failing example",
+    cleanFixture: FIXTURES[r.id]?.clean ?? "// Clean example",
+  }));
+
+  return <RulesClient rules={rules} repositories={repositories} />;
 }
 
 export default function RulesPage() {
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-[24px] leading-[32px] lg:text-[28px] lg:leading-[36px] font-bold tracking-[-0.02em] text-ink">
-          Rule Catalogue
-        </h1>
-        <p className="text-[14px] leading-[22px] text-muted-foreground">
-          Deterministic static rules active in the MVP review engine.
-        </p>
-      </div>
-
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <table className="w-full border-collapse text-left">
-          <thead className="bg-background border-b border-border">
-            <tr className="h-10">
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Rule ID
-              </th>
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Category
-              </th>
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Default Severity
-              </th>
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground hidden md:table-cell">
-                Description
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {MVP_RULES.map((rule) => (
-              <tr key={rule.id} className="h-12 hover:bg-background transition-colors">
-                <td className="px-4 font-mono text-[13px] font-medium text-ink">
-                  {rule.id}
-                </td>
-                <td className="px-4 text-[14px] text-foreground capitalize">
-                  {rule.category}
-                </td>
-                <td className="px-4">
-                  <SeverityBadge severity={rule.defaultSeverity} />
-                </td>
-                <td className="px-4 text-[13px] text-muted-foreground hidden md:table-cell">
-                  {rule.description}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="space-y-6 animate-pulse">
+          <div className="h-64 rounded-xl bg-card border border-border" />
+          <div className="h-72 rounded-xl bg-card border border-border" />
+        </div>
+      }
+    >
+      <RulesContent />
+    </Suspense>
   );
 }

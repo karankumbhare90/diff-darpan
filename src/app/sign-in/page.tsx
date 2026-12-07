@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { CredentialsForm } from "@/components/auth/CredentialsForm";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Logo } from "@/components/layout/Logo";
 import { siteConfig } from "@/lib/config";
@@ -44,62 +45,7 @@ async function SignInCard({
         <div className="flex-grow border-t border-border" />
       </div>
 
-      <form action="/api/auth/callback/credentials" method="POST" className="space-y-4">
-        <input type="hidden" name="callbackUrl" value={callbackUrl} />
-
-        <label className="flex flex-col">
-          <span className="text-[14px] font-medium text-ink mb-1.5">
-            Work email <span className="text-destructive">*</span>
-          </span>
-          <input
-            type="email"
-            name="email"
-            required
-            autoComplete="email"
-            placeholder="ananya@sample-org.dev"
-            className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          />
-        </label>
-
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="signin-password" className="text-[14px] font-medium text-ink">
-              Password <span className="text-destructive">*</span>
-            </label>
-            <Link
-              href="/sign-in"
-              className="text-[12px] font-medium text-primary hover:text-primary-hover hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="signin-password"
-            type="password"
-            name="password"
-            required
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          />
-        </div>
-
-        <label className="inline-flex items-center gap-2 text-[13px] text-foreground cursor-pointer">
-          <input
-            type="checkbox"
-            name="remember"
-            className="h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
-          />
-          <span>Keep me signed in for 30 days</span>
-        </label>
-
-        <button
-          type="submit"
-          className="w-full inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          Sign in to {siteConfig.siteName}
-        </button>
-      </form>
+      <CredentialsForm mode="sign-in" callbackUrl={callbackUrl} />
 
       <p className="text-center text-[13px] text-muted-foreground pt-1">
         New to {siteConfig.siteName}?{" "}
