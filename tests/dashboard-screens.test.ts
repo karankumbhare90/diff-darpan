@@ -16,9 +16,10 @@ const settingsSource = fs.readFileSync(
 );
 
 describe("Dashboard screens (/repositories, /analytics, /settings)", () => {
-  it("renders Repositories empty state", () => {
+  it("renders Repositories wired to getServerSession and GitHub API", () => {
     expect(reposSource).toContain("Repositories");
-    expect(reposSource).toContain("No repositories connected");
+    expect(reposSource).toContain("getServerSession(authOptions)");
+    expect(reposSource).toContain("api.github.com/user/repos");
   });
 
   it("renders Analytics with MVP_RULES count", () => {

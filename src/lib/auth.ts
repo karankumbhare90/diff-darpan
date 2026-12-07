@@ -8,6 +8,11 @@ export const authOptions: NextAuthOptions = {
     GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID ?? "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
+      authorization: {
+        params: {
+          scope: "read:user user:email repo",
+        },
+      },
     }),
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
@@ -26,12 +31,18 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, account }) {
       if (account) {
         token.provider = account.provider;
+        if (account.access_token) {
+          token.accessToken = account.access_token;
+        }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user && token.sub) {
         (session.user as { id?: string }).id = token.sub;
+      }
+      if (typeof token.accessToken === "string") {
+        (session as { accessToken?: string }).accessToken = token.accessToken;
       }
       return session;
     },
