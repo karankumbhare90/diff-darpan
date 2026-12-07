@@ -22,7 +22,7 @@ async function fetchUserRepos(accessToken: string): Promise<GitHubRepo[]> {
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/vnd.github+json",
       },
-      cache: "no-store",
+      next: { revalidate: 60 },
     }
   );
 
