@@ -72,9 +72,11 @@ function CheckBadge({ conclusion }: { conclusion: string | null }) {
 export function ReviewsClient({
   reviews,
   nowMs,
+  availableRepositories = [],
 }: {
   reviews: ReviewRow[];
   nowMs: number;
+  availableRepositories?: string[];
 }) {
   const [repoFilter, setRepoFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -82,8 +84,11 @@ export function ReviewsClient({
   const [dateRange, setDateRange] = useState("30d");
 
   const repositories = useMemo(
-    () => Array.from(new Set(reviews.map((r) => r.repository))).sort(),
-    [reviews]
+    () =>
+      Array.from(
+        new Set([...availableRepositories, ...reviews.map((r) => r.repository)])
+      ).sort(),
+    [availableRepositories, reviews]
   );
   const authors = useMemo(
     () => Array.from(new Set(reviews.map((r) => r.author))).sort(),

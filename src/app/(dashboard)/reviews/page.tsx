@@ -1,9 +1,40 @@
 import { Suspense } from "react";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ReviewsClient, type ReviewRow } from "@/components/reviews/ReviewsClient";
 
-async function getReviewsData(): Promise<{ rows: ReviewRow[]; nowMs: number }> {
+async function getReviewsData(): Promise<{
+  rows: ReviewRow[];
+  nowMs: number;
+  availableRepositories: string[];
+}> {
   const nowMs = Date.now();
+  const session = await getServerSession(authOptions);
+  const accessToken = (session as { accessToken?: string } | null)?.accessToken;
+
+  let availableRepositories: string[] = [];
+  if (accessToken) {
+    try {
+      const res = await fetch(
+        "https://api.github.com/user/repos?sort=updated&per_page=50",
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/vnd.github+json",
+          },
+          next: { revalidate: 60 },
+        }
+      );
+      if (res.ok) {
+        const repos = (await res.json()) as Array<{ full_name: string }>;
+        availableRepositories = repos.map((r) => r.full_name);
+      }
+    } catch {
+      availableRepositories = [];
+    }
+  }
+
   try {
     const reviews = await prisma.review.findMany({
       include: {
@@ -29,15 +60,21 @@ async function getReviewsData(): Promise<{ rows: ReviewRow[]; nowMs: number }> {
       checkConclusion: r.checkConclusion,
       createdAt: r.createdAt.toISOString(),
     }));
-    return { rows, nowMs };
+    return { rows, nowMs, availableRepositories };
   } catch {
-    return { rows: [], nowMs };
+    return { rows: [], nowMs, availableRepositories };
   }
 }
 
 async function ReviewsContent() {
-  const { rows, nowMs } = await getReviewsData();
-  return <ReviewsClient reviews={rows} nowMs={nowMs} />;
+  const { rows, nowMs, availableRepositories } = await getReviewsData();
+  return (
+    <ReviewsClient
+      reviews={rows}
+      nowMs={nowMs}
+      availableRepositories={availableRepositories}
+    />
+  );
 }
 
 export default function ReviewsPage() {
