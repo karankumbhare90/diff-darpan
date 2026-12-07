@@ -28,7 +28,7 @@ yarn-error.log*
 .env
 .env*.local
 .env.development
-.env.staging
+.env.stagging
 .env.production
 
 # typescript
