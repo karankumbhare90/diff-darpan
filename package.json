@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "concurrently -n next,tunnel -c teal,amber \"next dev\" \"npx cloudflared tunnel --url http://localhost:3000\"",
     "dev:next": "next dev",
     "build": "next build",
