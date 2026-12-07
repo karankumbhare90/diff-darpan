@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { FolderGit2, Lock, Globe } from "lucide-react";
+import { CheckCircle2, FolderGit2, Globe, Lock } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 
 interface GitHubRepo {
@@ -28,6 +28,14 @@ async function fetchUserRepos(accessToken: string): Promise<GitHubRepo[]> {
 
   if (!res.ok) return [];
   return (await res.json()) as GitHubRepo[];
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 async function RepositoriesList() {
@@ -84,44 +92,66 @@ async function RepositoriesList() {
                 Repository
               </th>
               <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Visibility
+                Status
               </th>
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Default Branch
+              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground hidden md:table-cell">
+                Block On
               </th>
-              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-                Language
+              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground hidden lg:table-cell">
+                Skip Drafts
+              </th>
+              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground hidden md:table-cell">
+                Updated
+              </th>
+              <th className="px-4 text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground text-right">
+                Action
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {repos.map((repo) => (
-              <tr key={repo.id} className="h-12 hover:bg-background transition-colors">
-                <td className="px-4 font-mono text-[13px] font-medium text-ink">
+              <tr key={repo.id} className="h-14 hover:bg-background transition-colors">
+                <td className="px-4">
+                  <div className="flex items-center gap-2">
+                    {repo.private ? (
+                      <Lock className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.8} />
+                    ) : (
+                      <Globe className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.8} />
+                    )}
+                    <div>
+                      <p className="font-mono text-[13px] font-medium text-ink">
+                        {repo.full_name}
+                      </p>
+                      <p className="text-[12px] text-muted-foreground">
+                        {repo.default_branch} · {repo.language ?? "—"}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success border border-success-border text-[12px] font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                    Available
+                  </span>
+                </td>
+                <td className="px-4 text-[13px] text-foreground hidden md:table-cell">
+                  Error
+                </td>
+                <td className="px-4 text-[13px] text-foreground hidden lg:table-cell">
+                  Yes
+                </td>
+                <td className="px-4 text-[13px] text-muted-foreground tabular-nums hidden md:table-cell">
+                  {formatDate(repo.updated_at)}
+                </td>
+                <td className="px-4 text-right">
                   <a
                     href={repo.html_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-primary hover:underline"
+                    className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-ink hover:bg-background transition-colors"
                   >
-                    {repo.full_name}
+                    View
                   </a>
-                </td>
-                <td className="px-4 text-[13px] text-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    {repo.private ? (
-                      <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
-                    ) : (
-                      <Globe className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
-                    )}
-                    {repo.private ? "Private" : "Public"}
-                  </span>
-                </td>
-                <td className="px-4 font-mono text-[13px] text-muted-foreground">
-                  {repo.default_branch}
-                </td>
-                <td className="px-4 text-[13px] text-muted-foreground">
-                  {repo.language ?? "—"}
                 </td>
               </tr>
             ))}
@@ -129,25 +159,38 @@ async function RepositoriesList() {
         </table>
       </div>
 
-      {/* Mobile Stacked Cards */}
+      {/* Mobile Stacked Cards (no horizontal scroll) */}
       <div className="sm:hidden space-y-3">
         {repos.map((repo) => (
           <div
             key={repo.id}
-            className="rounded-xl bg-card border border-border p-4 space-y-1.5"
+            className="rounded-xl bg-card border border-border p-4 space-y-3"
           >
-            <a
-              href={repo.html_url}
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-[13px] font-medium text-primary hover:underline block"
-            >
-              {repo.full_name}
-            </a>
-            <p className="text-[12px] text-muted-foreground">
-              {repo.private ? "Private" : "Public"} · {repo.default_branch} ·{" "}
-              {repo.language ?? "—"}
-            </p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-mono text-[13px] font-medium text-ink truncate">
+                  {repo.full_name}
+                </p>
+                <p className="text-[12px] text-muted-foreground">
+                  {repo.private ? "Private" : "Public"} · {repo.default_branch} ·{" "}
+                  {repo.language ?? "—"}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success border border-success-border text-[11px] font-medium shrink-0">
+                Available
+              </span>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-border text-[12px] text-muted-foreground">
+              <span>Block On: Error · Skip Drafts: Yes</span>
+              <a
+                href={repo.html_url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                View
+              </a>
+            </div>
           </div>
         ))}
       </div>
@@ -164,14 +207,14 @@ export default function RepositoriesPage() {
             Repositories
           </h1>
           <p className="text-[14px] leading-[22px] text-muted-foreground">
-            Your GitHub repositories available for automated React PR reviews.
+            Manage connected GitHub repositories, merge-check thresholds, and draft PR rules.
           </p>
         </div>
         <Link
           href="/settings"
           className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover transition-colors"
         >
-          Settings
+          Connect Repository
         </Link>
       </div>
 
