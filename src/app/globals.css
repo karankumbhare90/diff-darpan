@@ -142,6 +142,10 @@
   --transition-duration-surface-enter: var(--duration-surface-enter);
   --transition-duration-surface-exit: var(--duration-surface-exit);
   --transition-timing-function-state-change: var(--ease-state-change);
+
+  /* Breakpoints up to 4K */
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4k: 2560px;
 }
 
 body {

@@ -52,13 +52,15 @@ describe("DiffDarpan Design System (globals.css)", () => {
     expect(globalsCss).not.toContain("--spacing-3xl:");
   });
 
-  it("defines the shape radius and motion tokens", () => {
+  it("defines the shape radius, motion, and 4K breakpoint tokens", () => {
     expect(globalsCss).toContain("--radius-sm: 4px;");
     expect(globalsCss).toContain("--radius: 8px;");
     expect(globalsCss).toContain("--radius-md: 12px;");
     expect(globalsCss).toContain("--radius-full: 9999px;");
     expect(globalsCss).toContain("--duration-state-change: 150ms;");
     expect(globalsCss).toContain("--duration-surface-enter: 200ms;");
+    expect(globalsCss).toContain("--breakpoint-3xl: 1920px;");
+    expect(globalsCss).toContain("--breakpoint-4k: 2560px;");
   });
 
   it("does not include dark mode or indigo/purple tokens", () => {
