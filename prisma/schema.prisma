@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String            @id @default(cuid())
+  name        String
+  email       String            @unique
+  githubLogin String            @unique
+  githubId    Int               @unique
+  workspaces  WorkspaceMember[]
+  createdAt   DateTime          @default(now())
+}
+
+model Workspace {
+  id            String            @id @default(cuid())
+  name          String
+  installations Installation[]
+  members       WorkspaceMember[]
+  repositories  Repository[]
+  createdAt     DateTime          @default(now())
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String    // owner | admin | member
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@unique([workspaceId, userId])
+}
+
+model Installation {
+  id                   String       @id @default(cuid())
+  workspaceId          String
+  githubInstallationId Int          @unique
+  accountLogin         String       // user or organisation that installed the App
+  accountType          String       // User | Organization
+  workspace            Workspace    @relation(fields: [workspaceId], references: [id])
+  repositories         Repository[]
+  createdAt            DateTime     @default(now())
+}
+
+model Repository {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  installationId String
+  githubRepoId   Int
+  fullName       String            // e.g. owner/repo
+  defaultBranch  String            @default("main")
+  isActive       Boolean           @default(true)
+  blockOn        String            @default("error") // error | warning | never
+  skipDrafts     Boolean           @default(true)
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id])
+  installation   Installation      @relation(fields: [installationId], references: [id])
+  reviews        Review[]
+  ruleSettings   RepoRuleSetting[]
+
+  @@unique([workspaceId, githubRepoId])
+}
+
+model PullRequest {
+  id           String   @id @default(cuid())
+  repositoryId String
+  githubPrId   Int
+  number       Int
+  title        String
+  authorLogin  String
+  headSha      String
+  baseBranch   String
+  state        String   // open | closed | merged
+  url          String
+  reviews      Review[]
+
+  @@unique([repositoryId, githubPrId])
+}
+
+model Review {
+  id              String      @id @default(cuid())
+  repositoryId    String
+  pullRequestId   String
+  status          String      // queued | running | completed | failed | skipped
+  skipReason      String?
+  headSha         String
+  filesReviewed   Int         @default(0)
+  filesSkipped    Int         @default(0)
+  aiTokensUsed    Int         @default(0)
+  aiUsed          Boolean     @default(false)
+  checkConclusion String?     // success | neutral | failure
+  startedAt       DateTime?
+  completedAt     DateTime?
+  repository      Repository  @relation(fields: [repositoryId], references: [id])
+  pullRequest     PullRequest @relation(fields: [pullRequestId], references: [id])
+  findings        Finding[]
+  createdAt       DateTime    @default(now())
+}
+
+model Finding {
+  id           String  @id @default(cuid())
+  reviewId     String
+  ruleId       String  // e.g. react-hooks/missing-dep
+  category     String  // hooks | effects | renders | a11y | security | typescript | style
+  severity     String  // error | warning | suggestion
+  source       String  // static | eslint | ai
+  filePath     String
+  line         Int
+  endLine      Int?
+  message      String
+  explanation  String?
+  suggestedFix String? // unified-diff style snippet, never auto-applied
+  status       String  @default("open") // open | resolved | dismissed
+  review       Review  @relation(fields: [reviewId], references: [id])
+
+  @@index([reviewId, filePath, line])
+}
+
+model RepoRuleSetting {
+  id           String     @id @default(cuid())
+  repositoryId String
+  ruleId       String
+  enabled      Boolean    @default(true)
+  severity     String?    // per-repo override, null = rule default
+  repository   Repository @relation(fields: [repositoryId], references: [id])
+
+  @@unique([repositoryId, ruleId])
+}
+
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  deliveryId  String    @unique // GitHub delivery ID — duplicate deliveries are ignored
+  event       String
+  action      String?
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
