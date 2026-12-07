@@ -1,0 +1,86 @@
+name: Reusable CI Checks
+
+on:
+  workflow_call:
+    inputs:
+      app-env:
+        description: Target NEXT_PUBLIC_APP_ENV for build validation
+        required: false
+        type: string
+        default: development
+      site-name:
+        description: Override NEXT_PUBLIC_SITE_NAME if configured
+        required: false
+        type: string
+        default: DiffDarpan
+      app-url:
+        description: Target NEXT_PUBLIC_APP_URL for build validation
+        required: false
+        type: string
+        default: http://localhost:3000
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typecheck, Lint, Test & Build (${{ inputs.app-env }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: diffdarpan_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d diffdarpan_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NEXT_PUBLIC_SITE_NAME: ${{ inputs.site-name }}
+      NEXT_PUBLIC_APP_ENV: ${{ inputs.app-env }}
+      NEXT_PUBLIC_APP_URL: ${{ inputs.app-url }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/diffdarpan_ci?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/diffdarpan_ci?schema=public
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Generate Prisma client & apply migrations
+        run: |
+          if [ -f "prisma/schema.prisma" ]; then
+            npx prisma generate
+            if [ -d "prisma/migrations" ]; then
+              npx prisma migrate deploy
+            fi
+          else
+            echo "Skipping prisma generate (prisma/schema.prisma not created yet)."
+          fi
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit & integration tests
+        run: npm test
+
+      - name: Next.js production build check
+        run: npm run build
