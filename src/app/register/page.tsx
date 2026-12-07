@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GitPullRequest } from "lucide-react";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Logo } from "@/components/layout/Logo";
 import { siteConfig } from "@/lib/config";
 
@@ -21,16 +21,7 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <form action="/api/auth/signin/github" method="POST">
-            <input type="hidden" name="callbackUrl" value="/dashboard" />
-            <button
-              type="submit"
-              className="w-full inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-card border border-border px-4 text-[14px] font-semibold text-ink hover:bg-background active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <GitPullRequest className="h-4 w-4" strokeWidth={1.8} />
-              Continue with GitHub
-            </button>
-          </form>
+          <OAuthButtons callbackUrl="/dashboard" />
 
           <div className="relative flex items-center py-1">
             <div className="flex-grow border-t border-border" />
