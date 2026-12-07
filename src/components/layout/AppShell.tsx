@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
@@ -45,6 +45,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const title = getPageTitle(pathname);
   const { data: session } = useSession();
   const [searchText, setSearchText] = useState("");
+  const lastNavRef = useRef(0);
+
+  useEffect(() => {
+    const trimmed = searchText.trim();
+    const targetBase =
+      pathname.startsWith("/reviews") || pathname.startsWith("/rules")
+        ? pathname
+        : "/repositories";
+
+    const timer = setTimeout(() => {
+      const now = Date.now();
+      if (now - lastNavRef.current < 250) return;
+      lastNavRef.current = now;
+
+      if (trimmed) {
+        router.replace(`${targetBase}?q=${encodeURIComponent(trimmed)}`);
+      } else if (
+        pathname.startsWith("/repositories") ||
+        pathname.startsWith("/reviews") ||
+        pathname.startsWith("/rules")
+      ) {
+        router.replace(pathname);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchText, pathname, router]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
