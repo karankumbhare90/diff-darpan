@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, AlertTriangle, Info } from "lucide-react";
 import type { Severity } from "@/lib/review/types";
 
@@ -45,12 +46,23 @@ export function RulesClient({
   rules: RuleViewItem[];
   repositories?: string[];
 }) {
+  const searchParams = useSearchParams();
+  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
+  const filteredRules = q
+    ? rules.filter(
+        (r) =>
+          r.id.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q)
+      )
+    : rules;
+
   const [selectedRuleId, setSelectedRuleId] = useState<string | null>(
-    rules[0]?.id ?? null
+    filteredRules[0]?.id ?? null
   );
   const [disabledMap, setDisabledMap] = useState<Record<string, Set<string>>>({});
 
-  const selectedRule = rules.find((r) => r.id === selectedRuleId) ?? null;
+  const selectedRule = filteredRules.find((r) => r.id === selectedRuleId) ?? null;
 
   const toggleRuleSelection = (id: string) => {
     setSelectedRuleId((prev) => (prev === id ? null : id));
@@ -106,7 +118,7 @@ export function RulesClient({
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {rules.map((rule) => {
+              {filteredRules.map((rule) => {
                 const isActive = rule.id === selectedRuleId;
                 const disabledCount = disabledMap[rule.id]?.size ?? 0;
                 return (
@@ -143,7 +155,7 @@ export function RulesClient({
 
         {/* Mobile Stacked Cards */}
         <div className="sm:hidden divide-y divide-border">
-          {rules.map((rule) => {
+          {filteredRules.map((rule) => {
             const isActive = rule.id === selectedRuleId;
             return (
               <div

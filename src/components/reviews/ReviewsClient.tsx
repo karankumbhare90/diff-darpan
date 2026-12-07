@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, GitPullRequest, MinusCircle } from "lucide-react";
 
 export interface ReviewRow {
@@ -80,6 +81,8 @@ export function ReviewsClient({
   availableRepositories?: string[];
   availableAuthors?: string[];
 }) {
+  const searchParams = useSearchParams();
+  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
   const [repoFilter, setRepoFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [authorFilter, setAuthorFilter] = useState("all");
@@ -115,9 +118,17 @@ export function ReviewsClient({
       if (cutoffMs !== null && nowMs - new Date(r.createdAt).getTime() > cutoffMs) {
         return false;
       }
+      if (
+        q &&
+        !r.prTitle.toLowerCase().includes(q) &&
+        !r.repository.toLowerCase().includes(q) &&
+        !r.author.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
-  }, [reviews, repoFilter, statusFilter, authorFilter, dateRange, nowMs]);
+  }, [reviews, repoFilter, statusFilter, authorFilter, dateRange, nowMs, q]);
 
   const clearFilters = () => {
     setRepoFilter("all");

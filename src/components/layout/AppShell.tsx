@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard,
@@ -40,8 +41,20 @@ function getPageTitle(pathname: string): string {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const title = getPageTitle(pathname);
   const { data: session } = useSession();
+  const [searchText, setSearchText] = useState("");
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    const targetBase =
+      pathname.startsWith("/reviews") || pathname.startsWith("/rules")
+        ? pathname
+        : "/repositories";
+    router.push(q ? `${targetBase}?q=${encodeURIComponent(q)}` : targetBase);
+  };
 
   const userName = session?.user?.name ?? "User";
   const userInitials = userName
@@ -93,14 +106,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </h2>
           </div>
 
-          <div className="hidden md:flex flex-1 max-w-md items-center gap-2 h-10 px-3 rounded-lg border border-border bg-background text-muted-foreground">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="hidden md:flex flex-1 max-w-md items-center gap-2 h-10 px-3 rounded-lg border border-border bg-background text-muted-foreground focus-within:border-primary"
+          >
             <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />
             <input
               type="search"
-              placeholder="Search repositories or pull requests..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search repositories, reviews, or rules..."
               className="w-full bg-transparent text-[14px] text-foreground placeholder:text-faint focus:outline-none"
             />
-          </div>
+          </form>
 
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline text-[13px] font-medium text-foreground">
