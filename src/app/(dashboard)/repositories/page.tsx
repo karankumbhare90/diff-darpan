@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { CheckCircle2, FolderGit2, RefreshCw } from "lucide-react";
+import { RepositorySettingsCard } from "@/components/repositories/RepositorySettingsCard";
 import { authOptions } from "@/lib/auth";
 import { siteConfig } from "@/lib/config";
 
@@ -208,121 +209,11 @@ async function RepositoriesContent() {
       </section>
 
       {/* Bottom Card: Repository Settings */}
-      <section className="rounded-xl bg-card border border-border p-4 md:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-          <div className="space-y-0.5">
-            <h6 className="text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
-              Repository Settings
-            </h6>
-            <h3 className="font-mono text-[16px] font-semibold text-ink">
-              {selectedRepo.full_name}
-            </h3>
-          </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success border border-success-border text-[12px] font-medium">
-            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-            Connected
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="space-y-4">
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Block PR check on severity
-              </span>
-              <select
-                defaultValue="error"
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              >
-                <option value="error">Error (recommended)</option>
-                <option value="warning">Warning</option>
-                <option value="never">Never (advisory only)</option>
-              </select>
-              <span className="text-[12px] text-muted-foreground mt-1">
-                Controls when the GitHub Check reports failure.
-              </span>
-            </label>
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Maximum changed files per PR
-              </span>
-              <input
-                type="number"
-                defaultValue={siteConfig.review.maxFiles}
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-              <span className="text-[12px] text-muted-foreground mt-1">
-                PRs exceeding this limit skip review with an explanation comment.
-              </span>
-            </label>
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Maximum diff lines per PR
-              </span>
-              <input
-                type="number"
-                defaultValue={siteConfig.review.maxChangedLines}
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-            </label>
-          </div>
-
-          <div className="space-y-4">
-            <div className="rounded-lg bg-background border border-border p-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[14px] font-medium text-ink">
-                  Skip draft pull requests
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  Wait until a PR is marked ready for review before running checks.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                defaultChecked
-                aria-label="Skip draft pull requests"
-                className="h-5 w-5 accent-primary"
-              />
-            </div>
-
-            <div className="rounded-lg bg-background border border-border p-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[14px] font-medium text-ink">Dry-Run Mode</p>
-                <p className="text-[12px] text-muted-foreground">
-                  Record findings in the dashboard without posting PR comments on GitHub.
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                aria-label="Dry-Run Mode"
-                className="h-5 w-5 accent-primary"
-              />
-            </div>
-
-            <div className="space-y-1 pt-1">
-              <p className="text-[14px] font-medium text-ink">Rule overrides</p>
-              <p className="text-[12px] text-muted-foreground">
-                All MVP rules enabled for this repository. Manage individual rules on{" "}
-                <Link href="/rules" className="text-primary hover:underline">
-                  Rules
-                </Link>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end pt-2 border-t border-border">
-          <button
-            type="button"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover transition-colors"
-          >
-            Save Settings
-          </button>
-        </div>
-      </section>
+      <RepositorySettingsCard
+        repoFullName={selectedRepo.full_name}
+        defaultMaxFiles={siteConfig.review.maxFiles}
+        defaultMaxChangedLines={siteConfig.review.maxChangedLines}
+      />
     </div>
   );
 }
