@@ -10,8 +10,8 @@ async function getReviewsData(): Promise<{
   availableRepositories: string[];
   availableAuthors: string[];
 }> {
-  const nowMs = Date.now();
   const session = await getServerSession(authOptions);
+  const nowMs = Date.now();
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
   const availableAuthors = session?.user?.name ? [session.user.name] : [];
 
