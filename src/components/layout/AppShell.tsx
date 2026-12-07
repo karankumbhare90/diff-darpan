@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import {
   LayoutDashboard,
   FolderGit2,
@@ -11,6 +12,7 @@ import {
   Settings,
   Search,
   MoreHorizontal,
+  LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -39,6 +41,15 @@ function getPageTitle(pathname: string): string {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const title = getPageTitle(pathname);
+  const { data: session } = useSession();
+
+  const userName = session?.user?.name ?? "User";
+  const userInitials = userName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">
@@ -92,12 +103,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div
-              className="h-8 w-8 rounded-full bg-accent text-primary flex items-center justify-center text-[13px] font-semibold border border-border"
-              title="Account"
+            <span className="hidden sm:inline text-[13px] font-medium text-foreground">
+              {userName}
+            </span>
+            {session?.user?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={session.user.image}
+                alt={userName}
+                referrerPolicy="no-referrer"
+                className="h-8 w-8 rounded-full border border-border object-cover"
+              />
+            ) : (
+              <div
+                className="h-8 w-8 rounded-full bg-accent text-primary flex items-center justify-center text-[13px] font-semibold border border-border"
+                title={session?.user?.email ?? userName}
+              >
+                {userInitials || "U"}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/sign-in" })}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-ink hover:bg-background transition-colors"
             >
-              DD
-            </div>
+              <LogOut className="h-4 w-4" strokeWidth={1.8} />
+            </button>
           </div>
         </header>
 
