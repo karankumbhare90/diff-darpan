@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { RepositorySettingsCard } from "./RepositorySettingsCard";
 
@@ -32,9 +33,21 @@ export function RepositoriesClient({
   defaultMaxFiles: number;
   defaultMaxChangedLines: number;
 }) {
-  const [selectedId, setSelectedId] = useState<number | null>(repos[0]?.id ?? null);
+  const searchParams = useSearchParams();
+  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
+  const filteredRepos = q
+    ? repos.filter(
+        (r) =>
+          r.full_name.toLowerCase().includes(q) ||
+          (r.language ?? "").toLowerCase().includes(q)
+      )
+    : repos;
 
-  const selectedRepo = repos.find((r) => r.id === selectedId) ?? null;
+  const [selectedId, setSelectedId] = useState<number | null>(
+    filteredRepos[0]?.id ?? null
+  );
+
+  const selectedRepo = filteredRepos.find((r) => r.id === selectedId) ?? null;
 
   const toggleSelect = (id: number) => {
     setSelectedId((prev) => (prev === id ? null : id));
@@ -91,7 +104,7 @@ export function RepositoriesClient({
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {repos.slice(0, 10).map((repo) => {
+              {filteredRepos.slice(0, 10).map((repo) => {
                 const isActive = repo.id === selectedId;
                 return (
                   <tr
@@ -142,7 +155,7 @@ export function RepositoriesClient({
 
         {/* Mobile Stacked Cards */}
         <div className="sm:hidden divide-y divide-border">
-          {repos.slice(0, 10).map((repo) => {
+          {filteredRepos.slice(0, 10).map((repo) => {
             const isActive = repo.id === selectedId;
             return (
               <div

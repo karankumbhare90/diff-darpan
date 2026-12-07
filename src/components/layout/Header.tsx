@@ -1,5 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Menu, Search } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 
 const NAV_LINKS = [
@@ -11,6 +14,8 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 h-14 lg:h-16 w-full bg-card border-b border-border shadow-sm">
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-4 lg:px-6">
@@ -37,20 +42,42 @@ export function Header() {
           </Link>
           <button
             type="button"
-            aria-label="Search"
+            aria-label={drawerOpen ? "Close menu" : "Open menu"}
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen((prev) => !prev)}
             className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:bg-background"
           >
-            <Search className="h-5 w-5" strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            aria-label="Open menu"
-            className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:bg-background"
-          >
-            <Menu className="h-5 w-5" strokeWidth={1.8} />
+            {drawerOpen ? (
+              <X className="h-5 w-5" strokeWidth={1.8} />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.8} />
+            )}
           </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {drawerOpen ? (
+        <div className="lg:hidden bg-card border-b border-border shadow-lg px-4 py-4 space-y-2">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setDrawerOpen(false)}
+              className="flex h-11 items-center rounded-lg px-3 text-[14px] font-medium text-foreground hover:bg-background hover:text-primary transition-colors"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <Link
+            href="/sign-in"
+            onClick={() => setDrawerOpen(false)}
+            className="mt-2 flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover transition-colors"
+          >
+            Install on GitHub
+          </Link>
+        </div>
+      ) : null}
     </header>
   );
 }
