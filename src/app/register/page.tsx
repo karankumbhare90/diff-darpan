@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CredentialsForm } from "@/components/auth/CredentialsForm";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Logo } from "@/components/layout/Logo";
 import { siteConfig } from "@/lib/config";
@@ -31,77 +32,7 @@ export default function RegisterPage() {
             <div className="flex-grow border-t border-border" />
           </div>
 
-          <form action="/api/auth/callback/credentials" method="POST" className="space-y-4">
-            <input type="hidden" name="callbackUrl" value="/dashboard" />
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Full name <span className="text-destructive">*</span>
-              </span>
-              <input
-                type="text"
-                name="name"
-                required
-                autoComplete="name"
-                placeholder="Ananya Sharma"
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-            </label>
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Work email <span className="text-destructive">*</span>
-              </span>
-              <input
-                type="email"
-                name="email"
-                required
-                autoComplete="email"
-                placeholder="ananya@sample-org.dev"
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-            </label>
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Workspace or GitHub organization
-              </span>
-              <input
-                type="text"
-                name="workspace"
-                placeholder="sample-org"
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-              <span className="text-[12px] text-muted-foreground mt-1">
-                You can connect repositories after creating your workspace.
-              </span>
-            </label>
-
-            <label className="flex flex-col">
-              <span className="text-[14px] font-medium text-ink mb-1.5">
-                Password <span className="text-destructive">*</span>
-              </span>
-              <input
-                type="password"
-                name="password"
-                required
-                minLength={12}
-                autoComplete="new-password"
-                placeholder="At least 12 characters"
-                className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-              />
-              <span className="text-[12px] text-muted-foreground mt-1">
-                Use 12 or more characters with letters and numbers.
-              </span>
-            </label>
-
-            <button
-              type="submit"
-              className="w-full inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover active:scale-[0.98] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              Create Account
-            </button>
-          </form>
+          <CredentialsForm mode="register" callbackUrl="/dashboard" />
 
           <p className="text-center text-[12px] text-muted-foreground">
             By creating an account, you agree to our{" "}
