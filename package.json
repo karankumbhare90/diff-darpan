@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "concurrently -n next,tunnel -c teal,amber \"next dev\" \"npx cloudflared tunnel --url http://localhost:3000\"",
     "dev:next": "next dev",
     "build": "next build",
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
