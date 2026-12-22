@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { FolderGit2 } from "lucide-react";
+import { ConnectGitHubButton } from "@/components/auth/ConnectGitHubButton";
 import {
   RepositoriesClient,
   type RepoItem,
@@ -43,12 +43,10 @@ async function RepositoriesContent() {
           </p>
         </div>
         <div>
-          <Link
-            href="/sign-in"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover transition-colors"
-          >
-            Sign in with GitHub
-          </Link>
+          <ConnectGitHubButton
+            callbackUrl="/repositories"
+            label="Connect GitHub"
+          />
         </div>
       </div>
     );

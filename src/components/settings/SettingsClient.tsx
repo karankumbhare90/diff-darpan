@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { ConnectGitHubButton } from "@/components/auth/ConnectGitHubButton";
 
 type SettingsTab = "profile" | "workspace" | "github-app" | "ai" | "data";
 
@@ -193,11 +194,17 @@ export function SettingsClient({
         ) : null}
 
         {activeTab === "github-app" ? (
-          <section className="rounded-xl bg-card border border-border p-6 space-y-3">
+          <section className="rounded-xl bg-card border border-border p-6 space-y-4">
             <h3 className="text-[16px] font-semibold text-ink">GitHub App</h3>
             <p className="text-[14px] text-muted-foreground">
-              Connected via GitHub OAuth &amp; App credentials. Manage repository permissions in GitHub App settings.
+              Connect your GitHub account to list repositories and manage pull request reviews.
             </p>
+            <div>
+              <ConnectGitHubButton
+                callbackUrl="/repositories"
+                label="Connect GitHub"
+              />
+            </div>
           </section>
         ) : null}
 
