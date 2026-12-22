@@ -4,12 +4,13 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { ConnectGitHubButton } from "@/components/auth/ConnectGitHubButton";
 
-type SettingsTab = "profile" | "workspace" | "github-app" | "ai" | "data";
+type SettingsTab = "profile" | "workspace" | "github-app" | "notifications" | "ai" | "data";
 
 const TABS: Array<{ id: SettingsTab; label: string }> = [
   { id: "profile", label: "Profile" },
   { id: "workspace", label: "Workspace" },
   { id: "github-app", label: "GitHub App" },
+  { id: "notifications", label: "Notifications" },
   { id: "ai", label: "AI" },
   { id: "data", label: "Data" },
 ];
@@ -30,6 +31,9 @@ export function SettingsClient({
   const [activeTab, setActiveTab] = useState<SettingsTab>("workspace");
   const [workspaceName, setWorkspaceName] = useState("default-workspace");
   const [retention, setRetention] = useState("90d");
+  const [slackUrl, setSlackUrl] = useState("");
+  const [discordUrl, setDiscordUrl] = useState("");
+  const [gmailAddress, setGmailAddress] = useState("");
   const [saved, setSaved] = useState(false);
 
   const handleSave = (e: React.FormEvent) => {
@@ -206,6 +210,70 @@ export function SettingsClient({
               />
             </div>
           </section>
+        ) : null}
+
+        {activeTab === "notifications" ? (
+          <form
+            onSubmit={handleSave}
+            className="rounded-xl bg-card border border-border overflow-hidden"
+          >
+            <div className="p-6 border-b border-border space-y-1">
+              <h3 className="text-[16px] font-semibold text-ink">
+                Notification Connectors
+              </h3>
+              <p className="text-[13px] text-muted-foreground">
+                Connect Slack, Discord, or Gmail to receive alerts when a PR fails or is blocked.
+              </p>
+            </div>
+            <div className="p-6 space-y-4">
+              <label className="flex flex-col">
+                <span className="text-[14px] font-medium text-ink mb-1.5">
+                  Slack Webhook URL
+                </span>
+                <input
+                  type="url"
+                  value={slackUrl}
+                  onChange={(e) => setSlackUrl(e.target.value)}
+                  placeholder="https://hooks.slack.com/services/..."
+                  className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                />
+              </label>
+
+              <label className="flex flex-col">
+                <span className="text-[14px] font-medium text-ink mb-1.5">
+                  Discord Webhook URL
+                </span>
+                <input
+                  type="url"
+                  value={discordUrl}
+                  onChange={(e) => setDiscordUrl(e.target.value)}
+                  placeholder="https://discord.com/api/webhooks/..."
+                  className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                />
+              </label>
+
+              <label className="flex flex-col">
+                <span className="text-[14px] font-medium text-ink mb-1.5">
+                  Gmail / Email Address
+                </span>
+                <input
+                  type="email"
+                  value={gmailAddress}
+                  onChange={(e) => setGmailAddress(e.target.value)}
+                  placeholder="team@example.com"
+                  className="h-10 px-3 rounded-lg bg-card border border-border text-[14px] text-foreground placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                />
+              </label>
+            </div>
+            <div className="flex justify-end border-t border-border px-6 py-4 bg-background">
+              <button
+                type="submit"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-[14px] font-semibold text-white hover:bg-primary-hover transition-colors"
+              >
+                Save Connectors
+              </button>
+            </div>
+          </form>
         ) : null}
 
         {activeTab === "ai" ? (
