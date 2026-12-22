@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
 
 const SIDEBAR_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -45,7 +46,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const title = getPageTitle(pathname);
   const { data: session } = useSession();
   const [searchText, setSearchText] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const lastNavRef = useRef(0);
+
+  const trimmedQuery = searchText.trim().toLowerCase();
+  const matchingPages = trimmedQuery
+    ? SIDEBAR_ITEMS.filter((item) =>
+        item.label.toLowerCase().includes(trimmedQuery)
+      )
+    : [];
+  const matchingRules = trimmedQuery
+    ? MVP_RULES.filter(
+        (r) =>
+          r.id.toLowerCase().includes(trimmedQuery) ||
+          r.category.toLowerCase().includes(trimmedQuery)
+      ).slice(0, 4)
+    : [];
 
   useEffect(() => {
     const trimmed = searchText.trim();
@@ -133,19 +149,74 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </h2>
           </div>
 
-          <form
-            onSubmit={handleSearchSubmit}
-            className="hidden md:flex flex-1 max-w-md items-center gap-2 h-10 px-3 rounded-lg border border-border bg-background text-muted-foreground focus-within:border-primary"
-          >
-            <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-            <input
-              type="search"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search repositories, reviews, or rules..."
-              className="w-full bg-transparent text-[14px] text-foreground placeholder:text-faint focus:outline-none"
-            />
-          </form>
+          <div className="hidden md:block relative flex-1 max-w-md">
+            <form
+              onSubmit={(e) => {
+                setSearchOpen(false);
+                handleSearchSubmit(e);
+              }}
+              className="flex items-center gap-2 h-10 px-3 rounded-lg border border-border bg-background text-muted-foreground focus-within:border-primary"
+            >
+              <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+              <input
+                type="search"
+                value={searchText}
+                onFocus={() => setSearchOpen(true)}
+                onBlur={() => setTimeout(() => setSearchOpen(false), 150)}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder="Search repositories, reviews, or rules..."
+                className="w-full bg-transparent text-[14px] text-foreground placeholder:text-faint focus:outline-none"
+              />
+            </form>
+
+            {searchOpen && trimmedQuery ? (
+              <div className="absolute left-0 right-0 top-12 z-50 rounded-xl bg-card border border-border shadow-lg p-2 space-y-1">
+                {matchingPages.map((page) => (
+                  <Link
+                    key={page.href}
+                    href={page.href}
+                    onClick={() => setSearchOpen(false)}
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-ink hover:bg-background"
+                  >
+                    <span className="font-medium">{page.label}</span>
+                    <span className="text-[11px] text-muted-foreground">Page</span>
+                  </Link>
+                ))}
+                {matchingRules.map((rule) => (
+                  <Link
+                    key={rule.id}
+                    href={`/rules?q=${encodeURIComponent(rule.id)}`}
+                    onClick={() => setSearchOpen(false)}
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-ink hover:bg-background"
+                  >
+                    <span className="font-mono text-primary">{rule.id}</span>
+                    <span className="text-[11px] text-muted-foreground capitalize">
+                      Rule · {rule.category}
+                    </span>
+                  </Link>
+                ))}
+                <Link
+                  href={`/repositories?q=${encodeURIComponent(searchText.trim())}`}
+                  onClick={() => setSearchOpen(false)}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-foreground hover:bg-background"
+                >
+                  <span>Search repositories for &ldquo;{searchText.trim()}&rdquo;</span>
+                  <span className="text-[11px] text-muted-foreground">Repos</span>
+                </Link>
+                <Link
+                  href={`/reviews?q=${encodeURIComponent(searchText.trim())}`}
+                  onClick={() => setSearchOpen(false)}
+                  className="flex items-center justify-between rounded-lg px-3 py-2 text-[13px] text-foreground hover:bg-background"
+                >
+                  <span>Search reviews for &ldquo;{searchText.trim()}&rdquo;</span>
+                  <span className="text-[11px] text-muted-foreground">Reviews</span>
+                </Link>
+              </div>
+            ) : null}
+          </div>
 
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline text-[13px] font-medium text-foreground">
