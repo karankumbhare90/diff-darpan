@@ -6,11 +6,15 @@ import { siteConfig } from "@/lib/config";
 
 async function SettingsContent() {
   const session = await getServerSession(authOptions);
+  const githubConnected = Boolean(
+    (session as { accessToken?: string } | null)?.accessToken
+  );
 
   return (
     <SettingsClient
       userName={session?.user?.name ?? "—"}
       userEmail={session?.user?.email ?? "—"}
+      githubConnected={githubConnected}
       maxFiles={siteConfig.review.maxFiles}
       maxChangedLines={siteConfig.review.maxChangedLines}
       maxTokensPerReview={siteConfig.ai.maxTokensPerReview}

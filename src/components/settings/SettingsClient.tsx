@@ -18,12 +18,14 @@ const TABS: Array<{ id: SettingsTab; label: string }> = [
 export function SettingsClient({
   userName,
   userEmail,
+  githubConnected = false,
   maxFiles,
   maxChangedLines,
   maxTokensPerReview,
 }: {
   userName: string;
   userEmail: string;
+  githubConnected?: boolean;
   maxFiles: number;
   maxChangedLines: number;
   maxTokensPerReview: number;
@@ -199,14 +201,24 @@ export function SettingsClient({
 
         {activeTab === "github-app" ? (
           <section className="rounded-xl bg-card border border-border p-6 space-y-4">
-            <h3 className="text-[16px] font-semibold text-ink">GitHub App</h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[16px] font-semibold text-ink">GitHub App</h3>
+              {githubConnected ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success border border-success-border text-[12px] font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  Connected
+                </span>
+              ) : null}
+            </div>
             <p className="text-[14px] text-muted-foreground">
-              Connect your GitHub account to list repositories and manage pull request reviews.
+              {githubConnected
+                ? "Your GitHub account is connected. You can list repositories and manage pull request reviews."
+                : "Connect your GitHub account to list repositories and manage pull request reviews."}
             </p>
             <div>
               <ConnectGitHubButton
                 callbackUrl="/repositories"
-                label="Connect GitHub"
+                label={githubConnected ? "Reconnect GitHub" : "Connect GitHub"}
               />
             </div>
           </section>
