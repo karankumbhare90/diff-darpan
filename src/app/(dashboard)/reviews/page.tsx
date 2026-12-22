@@ -62,6 +62,57 @@ async function getReviewsData(): Promise<{
       checkConclusion: r.checkConclusion,
       createdAt: r.createdAt.toISOString(),
     }));
+
+    if (accessToken) {
+      try {
+        const prRes = await fetch(
+          "https://api.github.com/search/issues?q=is:pr+is:open+author:@me&per_page=20",
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              Accept: "application/vnd.github+json",
+            },
+            next: { revalidate: 30 },
+          }
+        );
+        if (prRes.ok) {
+          const prData = (await prRes.json()) as {
+            items?: Array<{
+              id: number;
+              number: number;
+              title: string;
+              repository_url: string;
+              user?: { login?: string };
+              created_at: string;
+            }>;
+          };
+          const existingKeys = new Set(
+            rows.map((r) => `${r.repository}#${r.prNumber}`)
+          );
+          for (const pr of prData.items ?? []) {
+            const repoName = pr.repository_url.split("/repos/")[1] ?? "github/repo";
+            if (existingKeys.has(`${repoName}#${pr.number}`)) continue;
+            rows.push({
+              id: `gh-${pr.id}`,
+              prNumber: pr.number,
+              prTitle: pr.title,
+              repository: repoName,
+              author: pr.user?.login ?? "you",
+              status: "queued",
+              filesReviewed: 0,
+              errors: 0,
+              warnings: 0,
+              suggestions: 0,
+              checkConclusion: "neutral",
+              createdAt: pr.created_at,
+            });
+          }
+        }
+      } catch {
+        // Ignore GitHub search errors
+      }
+    }
+
     return { rows, nowMs, availableRepositories, availableAuthors };
   } catch {
     return { rows: [], nowMs, availableRepositories, availableAuthors };
