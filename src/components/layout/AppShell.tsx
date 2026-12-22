@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { NotificationBell } from "./NotificationBell";
 
 const SIDEBAR_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -148,6 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </form>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <span className="hidden sm:inline text-[13px] font-medium text-foreground">
               {userName}
             </span>
