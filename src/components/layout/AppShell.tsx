@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { NotificationBell } from "./NotificationBell";
 import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
 
 const SIDEBAR_ITEMS = [
@@ -219,6 +220,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <span className="hidden sm:inline text-[13px] font-medium text-foreground">
               {userName}
             </span>
