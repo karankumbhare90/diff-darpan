@@ -226,6 +226,21 @@ export function SettingsClient({
               </p>
             </div>
             <div className="p-6 space-y-4">
+              <div className="rounded-lg bg-background border border-border p-4 space-y-2 text-[12px] leading-[18px] text-muted-foreground">
+                <p className="font-semibold text-ink">How to get your webhook URL:</p>
+                <p>
+                  <strong className="text-ink">Slack:</strong> Open{" "}
+                  <span className="font-mono">api.slack.com/apps</span> → Create App →{" "}
+                  <strong className="text-ink">Incoming Webhooks</strong> → Activate &amp;{" "}
+                  <strong className="text-ink">Add New Webhook to Workspace</strong>.
+                </p>
+                <p>
+                  <strong className="text-ink">Discord:</strong> Open Server Settings →{" "}
+                  <strong className="text-ink">Integrations → Webhooks → New Webhook</strong> →{" "}
+                  <strong className="text-ink">Copy Webhook URL</strong>.
+                </p>
+              </div>
+
               <label className="flex flex-col">
                 <span className="text-[14px] font-medium text-ink mb-1.5">
                   Slack Webhook URL
