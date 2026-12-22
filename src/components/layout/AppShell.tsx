@@ -16,11 +16,8 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
-<<<<<<< HEAD
 import { NotificationBell } from "./NotificationBell";
-=======
 import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
->>>>>>> origin/develop
 
 const SIDEBAR_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
