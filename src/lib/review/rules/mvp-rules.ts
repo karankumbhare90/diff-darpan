@@ -108,10 +108,58 @@ export const noConsoleInComponentRule: RuleDefinition = {
   },
 };
 
+export const conditionalHookRule: RuleDefinition = {
+  id: "react-hooks/conditional-hook",
+  category: "hooks",
+  defaultSeverity: "error",
+  description: "Hooks must be called at the top level, never inside conditions or loops.",
+  run(ctx) {
+    return scanAddedLines(
+      ctx,
+      this,
+      (line) => /\bif\s*\(.*\)\s*\{?\s*use[A-Z]/.test(line),
+      "Move Hook call outside conditional statement."
+    );
+  },
+};
+
+export const noMissingKeyRule: RuleDefinition = {
+  id: "react/no-missing-key",
+  category: "lists",
+  defaultSeverity: "warning",
+  description: "Elements rendered inside .map() must include a stable key prop.",
+  run(ctx) {
+    return scanAddedLines(
+      ctx,
+      this,
+      (line) => /\.map\s*\(.*=>\s*<[A-Za-z][^>]*>/.test(line) && !/\bkey\s*=/.test(line),
+      "Add a unique `key` prop to list items rendered with `.map()`."
+    );
+  },
+};
+
+export const noFetchWithoutCleanupRule: RuleDefinition = {
+  id: "react/no-fetch-in-effect-without-cleanup",
+  category: "effects",
+  defaultSeverity: "warning",
+  description: "Fetch calls inside useEffect should use AbortController or an ignore flag.",
+  run(ctx) {
+    return scanAddedLines(
+      ctx,
+      this,
+      (line) => /\buseEffect\s*\(.*\bfetch\s*\(/.test(line) && !/AbortController|signal/.test(line),
+      "Add an AbortController or cleanup flag to prevent stale responses."
+    );
+  },
+};
+
 export const MVP_RULES: RuleDefinition[] = [
   noDangerouslySetInnerHtmlRule,
   noTargetBlankWithoutRelRule,
   imgAltRule,
   noExplicitAnyRule,
   noConsoleInComponentRule,
+  conditionalHookRule,
+  noMissingKeyRule,
+  noFetchWithoutCleanupRule,
 ];
