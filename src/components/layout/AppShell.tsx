@@ -29,11 +29,12 @@ const SIDEBAR_ITEMS = [
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/repositories", label: "Repos", icon: FolderGit2 },
   { href: "/reviews", label: "Reviews", icon: GitPullRequest },
   { href: "/rules", label: "Rules", icon: ShieldCheck },
-  { href: "/settings", label: "More", icon: MoreHorizontal },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function getPageTitle(pathname: string): string {
@@ -138,7 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-56 pb-16 lg:pb-0">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-56 pb-16 lg:pb-0">
         {/* Sticky Topbar (64px) */}
         <header className="sticky top-0 z-30 h-16 bg-card border-b border-border shadow-sm px-4 lg:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -253,7 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 w-full max-w-[1200px] mx-auto p-4 lg:p-6">
+        <main className="flex-1 min-w-0 w-full max-w-[1200px] mx-auto p-4 lg:p-6">
           {children}
         </main>
       </div>
