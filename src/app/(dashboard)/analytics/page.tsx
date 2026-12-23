@@ -89,6 +89,63 @@ async function AnalyticsContent() {
           gqlData.data?.viewer?.contributionsCollection?.contributionCalendar ??
           null;
       }
+
+      // Fallback to REST Events API if GraphQL contributionCalendar is unavailable
+      if (!calendar) {
+        const userRes = await fetch("https://api.github.com/user", {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/vnd.github+json",
+            "User-Agent": "DiffDarpan",
+          },
+          next: { revalidate: 300 },
+        });
+        if (userRes.ok) {
+          const userData = (await userRes.json()) as { login?: string };
+          if (userData.login) {
+            const eventsRes = await fetch(
+              `https://api.github.com/users/${userData.login}/events?per_page=100`,
+              {
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                  Accept: "application/vnd.github+json",
+                  "User-Agent": "DiffDarpan",
+                },
+                next: { revalidate: 300 },
+              }
+            );
+            if (eventsRes.ok) {
+              const events = (await eventsRes.json()) as Array<{
+                created_at: string;
+              }>;
+              const countsByDay = new Map<string, number>();
+              for (const ev of events) {
+                const day = ev.created_at.slice(0, 10);
+                countsByDay.set(day, (countsByDay.get(day) ?? 0) + 1);
+              }
+              const weeks: Array<{ contributionDays: ContributionDay[] }> = [];
+              const today = new Date();
+              for (let w = 25; w >= 0; w--) {
+                const days: ContributionDay[] = [];
+                for (let d = 6; d >= 0; d--) {
+                  const dt = new Date(today);
+                  dt.setDate(today.getDate() - (w * 7 + d));
+                  const key = dt.toISOString().slice(0, 10);
+                  days.push({
+                    date: key,
+                    contributionCount: countsByDay.get(key) ?? 0,
+                  });
+                }
+                weeks.push({ contributionDays: days });
+              }
+              calendar = {
+                totalContributions: events.length,
+                weeks,
+              };
+            }
+          }
+        }
+      }
     } catch {
       // Ignore GitHub API errors
     }
