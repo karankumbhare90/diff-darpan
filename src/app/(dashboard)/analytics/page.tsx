@@ -5,6 +5,24 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
 
+interface ContributionDay {
+  date: string;
+  contributionCount: number;
+}
+
+interface ContributionCalendar {
+  totalContributions: number;
+  weeks: Array<{ contributionDays: ContributionDay[] }>;
+}
+
+function getTealCellClass(count: number): string {
+  if (count === 0) return "bg-background border border-border";
+  if (count <= 2) return "bg-primary-100";
+  if (count <= 5) return "bg-primary-300";
+  if (count <= 9) return "bg-primary-500";
+  return "bg-primary";
+}
+
 async function AnalyticsContent() {
   const session = await getServerSession(authOptions);
   const accessToken = (session as { accessToken?: string } | null)?.accessToken;
@@ -12,10 +30,11 @@ async function AnalyticsContent() {
   let repoCount = 0;
   let openPrCount = 0;
   const languageCounts = new Map<string, number>();
+  let calendar: ContributionCalendar | null = null;
 
   if (accessToken) {
     try {
-      const [reposRes, prsRes] = await Promise.all([
+      const [reposRes, prsRes, gqlRes] = await Promise.all([
         fetch("https://api.github.com/user/repos?sort=updated&per_page=50", {
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -30,6 +49,17 @@ async function AnalyticsContent() {
           },
           next: { revalidate: 30 },
         }),
+        fetch("https://api.github.com/graphql", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            query: `query { viewer { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }`,
+          }),
+          next: { revalidate: 300 },
+        }),
       ]);
 
       if (reposRes.ok) {
@@ -43,6 +73,20 @@ async function AnalyticsContent() {
       if (prsRes.ok) {
         const prData = (await prsRes.json()) as { total_count?: number };
         openPrCount = prData.total_count ?? 0;
+      }
+      if (gqlRes.ok) {
+        const gqlData = (await gqlRes.json()) as {
+          data?: {
+            viewer?: {
+              contributionsCollection?: {
+                contributionCalendar?: ContributionCalendar;
+              };
+            };
+          };
+        };
+        calendar =
+          gqlData.data?.viewer?.contributionsCollection?.contributionCalendar ??
+          null;
       }
     } catch {
       // Ignore GitHub API errors
@@ -143,6 +187,55 @@ async function AnalyticsContent() {
             {totalReviews} reviews · {totalFindings} findings
           </p>
         </div>
+      </div>
+
+      {/* GitHub Contribution Activity (Deep Teal Theme) */}
+      <div className="rounded-xl bg-card border border-border p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[16px] font-semibold text-ink">
+            GitHub Activity
+          </h3>
+          <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
+            {calendar
+              ? `${calendar.totalContributions} contributions in the last year`
+              : "Connect GitHub to view contributions"}
+          </span>
+        </div>
+
+        {calendar ? (
+          <div className="space-y-3">
+            <div className="overflow-x-auto pb-1">
+              <div className="inline-flex gap-1">
+                {calendar.weeks.slice(-26).map((week, wIdx) => (
+                  <div key={wIdx} className="flex flex-col gap-1">
+                    {week.contributionDays.map((day) => (
+                      <div
+                        key={day.date}
+                        title={`${day.date}: ${day.contributionCount} contributions`}
+                        className={`h-3 w-3 rounded-[3px] ${getTealCellClass(
+                          day.contributionCount
+                        )}`}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-1.5 text-[11px] text-muted-foreground">
+              <span>Less</span>
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-background border border-border" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-primary-100" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-primary-300" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-primary-500" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-primary" />
+              <span>More</span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-[14px] text-muted-foreground">
+            Sign in with GitHub to display your contribution heatmap.
+          </p>
+        )}
       </div>
 
       {/* Breakdowns */}
