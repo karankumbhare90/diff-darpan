@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-56 pb-16 lg:pb-0">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-56 pb-16 lg:pb-0">
         {/* Sticky Topbar (64px) */}
         <header className="sticky top-0 z-30 h-16 bg-card border-b border-border shadow-sm px-4 lg:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
