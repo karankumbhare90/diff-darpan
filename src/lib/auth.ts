@@ -2,6 +2,7 @@ import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
+import { prisma } from "@/lib/prisma";
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
@@ -49,13 +50,49 @@ export const authOptions: NextAuthOptions = {
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   callbacks: {
-    async jwt({ token, account }) {
+    async jwt({ token, account, user }) {
+      const email = (user?.email ?? token.email)?.trim();
+
       if (account) {
         token.provider = account.provider;
-        if (account.access_token) {
+        if (account.provider === "github" && account.access_token) {
           token.accessToken = account.access_token;
+          if (email) {
+            try {
+              await prisma.user.upsert({
+                where: { email },
+                update: {
+                  name: user?.name ?? token.name ?? email.split("@")[0],
+                  githubAccessToken: account.access_token,
+                },
+                create: {
+                  email,
+                  name: user?.name ?? token.name ?? email.split("@")[0],
+                  githubAccessToken: account.access_token,
+                },
+              });
+            } catch {
+              // Do not block sign-in if DB is unavailable
+            }
+          }
         }
       }
+
+      // Restore persisted GitHub token when signing in with Google/Credentials
+      if (!token.accessToken && email) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { email },
+            select: { githubAccessToken: true },
+          });
+          if (dbUser?.githubAccessToken) {
+            token.accessToken = dbUser.githubAccessToken;
+          }
+        } catch {
+          // Ignore DB lookup errors
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
