@@ -105,7 +105,7 @@ export function GitHubActivityCard({
   }, [activeData, weeks, filteredWeeks, totalContributions]);
 
   return (
-    <div className="rounded-xl bg-card border border-border p-6 space-y-4">
+    <div className="min-w-0 overflow-hidden rounded-xl bg-card border border-border p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <h3 className="text-[16px] font-semibold text-ink">GitHub Activity</h3>
