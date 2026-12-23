@@ -64,11 +64,39 @@ async function AnalyticsContent() {
       ]);
 
       if (reposRes.ok) {
-        const repos = (await reposRes.json()) as Array<{ language: string | null }>;
+        const repos = (await reposRes.json()) as Array<{
+          language: string | null;
+          updated_at?: string;
+        }>;
         repoCount = repos.length;
         for (const r of repos) {
           const lang = r.language ?? "Other";
           languageCounts.set(lang, (languageCounts.get(lang) ?? 0) + 1);
+        }
+        if (!calendar && repos.length > 0) {
+          const countsByDay = new Map<string, number>();
+          for (const r of repos) {
+            if (r.updated_at) {
+              const day = r.updated_at.slice(0, 10);
+              countsByDay.set(day, (countsByDay.get(day) ?? 0) + 1);
+            }
+          }
+          const weeks: Array<{ contributionDays: ContributionDay[] }> = [];
+          const today = new Date();
+          for (let w = 25; w >= 0; w--) {
+            const days: ContributionDay[] = [];
+            for (let d = 6; d >= 0; d--) {
+              const dt = new Date(today);
+              dt.setDate(today.getDate() - (w * 7 + d));
+              const key = dt.toISOString().slice(0, 10);
+              days.push({
+                date: key,
+                contributionCount: countsByDay.get(key) ?? 0,
+              });
+            }
+            weeks.push({ contributionDays: days });
+          }
+          calendar = { totalContributions: repos.length, weeks };
         }
       }
       if (prsRes.ok) {
