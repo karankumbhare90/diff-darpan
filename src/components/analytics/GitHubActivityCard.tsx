@@ -42,19 +42,46 @@ export function GitHubActivityCard({
   totalContributions: number;
 }) {
   const years = useMemo(() => {
-    if (!weeks || weeks.length === 0) return ["2026", "2025", "2024"];
-    const set = new Set<string>();
-    for (const w of weeks) {
-      for (const d of w.contributionDays) {
-        set.add(d.date.slice(0, 4));
-      }
-    }
-    return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [weeks]);
+    const currentYear = new Date().getFullYear();
+    return Array.from({ length: 5 }, (_, i) => String(currentYear - i));
+  }, []);
 
   const [selectedYear, setSelectedYear] = useState(years[0] ?? "2026");
+  const [yearCache, setYearCache] = useState<
+    Record<string, { weeks: ContributionWeek[]; totalContributions: number }>
+  >({});
+  const [loadingYear, setLoadingYear] = useState(false);
+
+  async function handleYearChange(year: string) {
+    setSelectedYear(year);
+    if (yearCache[year] || !weeks) return;
+    setLoadingYear(true);
+    try {
+      const res = await fetch(`/api/github/contributions?year=${year}`);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          weeks?: ContributionWeek[];
+          totalContributions?: number;
+        };
+        if (Array.isArray(data.weeks)) {
+          setYearCache((prev) => ({
+            ...prev,
+            [year]: {
+              weeks: data.weeks ?? [],
+              totalContributions: data.totalContributions ?? 0,
+            },
+          }));
+        }
+      }
+    } finally {
+      setLoadingYear(false);
+    }
+  }
+
+  const activeData = yearCache[selectedYear];
 
   const filteredWeeks = useMemo(() => {
+    if (activeData) return activeData.weeks;
     if (!weeks) return [];
     return weeks
       .map((w) => ({
@@ -63,9 +90,10 @@ export function GitHubActivityCard({
         ),
       }))
       .filter((w) => w.contributionDays.length > 0);
-  }, [weeks, selectedYear]);
+  }, [activeData, weeks, selectedYear]);
 
   const yearTotal = useMemo(() => {
+    if (activeData) return activeData.totalContributions;
     if (!weeks) return 0;
     let sum = 0;
     for (const w of filteredWeeks) {
@@ -73,8 +101,8 @@ export function GitHubActivityCard({
         sum += d.contributionCount;
       }
     }
-    return sum || totalContributions;
-  }, [weeks, filteredWeeks, totalContributions]);
+    return filteredWeeks.length > 0 ? sum : totalContributions;
+  }, [activeData, weeks, filteredWeeks, totalContributions]);
 
   return (
     <div className="rounded-xl bg-card border border-border p-6 space-y-4">
@@ -83,7 +111,9 @@ export function GitHubActivityCard({
           <h3 className="text-[16px] font-semibold text-ink">GitHub Activity</h3>
           <p className="text-[13px] text-muted-foreground tabular-nums">
             {weeks
-              ? `${yearTotal} contributions in ${selectedYear}`
+              ? loadingYear
+                ? `Loading ${selectedYear} contributions...`
+                : `${yearTotal} contributions in ${selectedYear}`
               : "Connect GitHub to view contributions"}
           </p>
         </div>
@@ -92,7 +122,7 @@ export function GitHubActivityCard({
           <select
             aria-label="Select year"
             value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
+            onChange={(e) => handleYearChange(e.target.value)}
             className="h-9 px-3 rounded-lg bg-card border border-border text-[13px] font-medium text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             {years.map((y) => (
