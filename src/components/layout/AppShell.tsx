@@ -29,11 +29,12 @@ const SIDEBAR_ITEMS = [
 ];
 
 const MOBILE_NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/repositories", label: "Repos", icon: FolderGit2 },
   { href: "/reviews", label: "Reviews", icon: GitPullRequest },
   { href: "/rules", label: "Rules", icon: ShieldCheck },
-  { href: "/settings", label: "More", icon: MoreHorizontal },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function getPageTitle(pathname: string): string {
