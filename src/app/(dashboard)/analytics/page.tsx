@@ -54,11 +54,12 @@ async function AnalyticsContent() {
           headers: {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
+            "User-Agent": "DiffDarpan",
           },
           body: JSON.stringify({
             query: `query { viewer { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }`,
           }),
-          next: { revalidate: 300 },
+          cache: "no-store",
         }),
       ]);
 
