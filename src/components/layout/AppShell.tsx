@@ -12,7 +12,6 @@ import {
   BarChart3,
   Settings,
   Search,
-  MoreHorizontal,
   LogOut,
 } from "lucide-react";
 import { Logo } from "./Logo";
