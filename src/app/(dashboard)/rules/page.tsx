@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { RuleOverridesCard } from "@/components/rules/RuleOverridesCard";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { MVP_RULES } from "@/lib/review/rules/mvp-rules";
@@ -62,7 +63,12 @@ async function RulesContent() {
     cleanFixture: FIXTURES[r.id]?.clean ?? "// Clean example",
   }));
 
-  return <RulesClient rules={rules} repositories={repositories} />;
+  return (
+    <div className="space-y-6">
+      <RulesClient rules={rules} repositories={repositories} />
+      <RuleOverridesCard repos={repositories} />
+    </div>
+  );
 }
 
 export default function RulesPage() {
