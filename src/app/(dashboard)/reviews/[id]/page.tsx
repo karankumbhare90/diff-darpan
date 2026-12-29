@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ExportReviewButtons } from "@/components/reviews/ExportReviewButtons";
 import { notFound } from "next/navigation";
 import { AlertCircle, AlertTriangle, ArrowLeft, Info, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -64,6 +65,13 @@ async function ReviewDetailContent({ id }: { id: string }) {
             {review.headSha.slice(0, 7)}
           </p>
         </div>
+        <ExportReviewButtons
+          prNumber={review.pullRequest.number}
+          prTitle={review.pullRequest.title}
+          repoName={review.repository.fullName}
+          status={review.status}
+          findings={review.findings}
+        />
       </div>
 
       {/* Summary Card */}
