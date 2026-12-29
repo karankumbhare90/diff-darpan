@@ -108,11 +108,12 @@ export async function explainFindingWithAi(
     const validated = parseAiExplanation(raw);
 
     if (!validated) {
+      const fallback = getDeterministicFix(finding);
       return {
         finding,
-        explanation: null,
-        suggestedFix: null,
-        confidence: null,
+        explanation: fallback.explanation,
+        suggestedFix: fallback.suggestedFix,
+        confidence: "high",
         aiUsed: false,
         postToGitHub: true,
         redactionCount,
@@ -129,11 +130,12 @@ export async function explainFindingWithAi(
       redactionCount,
     };
   } catch {
+    const fallback = getDeterministicFix(finding);
     return {
       finding,
-      explanation: null,
-      suggestedFix: null,
-      confidence: null,
+      explanation: fallback.explanation,
+      suggestedFix: fallback.suggestedFix,
+      confidence: "high",
       aiUsed: false,
       postToGitHub: true,
       redactionCount,
