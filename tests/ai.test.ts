@@ -55,7 +55,8 @@ describe("explainFindingWithAi", () => {
     );
 
     expect(result.aiUsed).toBe(false);
-    expect(result.explanation).toBeNull();
+    expect(result.explanation).toBeTruthy();
+    expect(result.suggestedFix).toBeTruthy();
     expect(result.redactionCount).toBe(1);
     expect(result.finding.severity).toBe("error");
   });
