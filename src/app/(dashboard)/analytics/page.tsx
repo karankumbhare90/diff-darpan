@@ -175,17 +175,52 @@ async function AnalyticsContent() {
   let warningCount = 0;
   let suggestionCount = 0;
   let dismissedCount = 0;
+  let fixedCount = 0;
+  let medianFixHours = 0;
+  const ruleCounts = new Map<string, number>();
 
   try {
     const [reviews, findings] = await Promise.all([
-      prisma.review.count(),
-      prisma.finding.findMany({ select: { severity: true, status: true } }),
+      prisma.review.findMany({
+        select: { createdAt: true, completedAt: true },
+      }),
+      prisma.finding.findMany({
+        select: {
+          severity: true,
+          status: true,
+          ruleId: true,
+        },
+      }),
     ]);
-    totalReviews = reviews;
+    totalReviews = reviews.length;
     errorCount = findings.filter((f) => f.severity === "error").length;
     warningCount = findings.filter((f) => f.severity === "warning").length;
     suggestionCount = findings.filter((f) => f.severity === "suggestion").length;
     dismissedCount = findings.filter((f) => f.status === "dismissed").length;
+
+    const fixedFindings = findings.filter(
+      (f) => f.status === "fixed" || f.status === "resolved"
+    );
+    fixedCount = fixedFindings.length;
+    const completedReviews = reviews.filter((r) => r.completedAt);
+    if (completedReviews.length > 0) {
+      const durations = completedReviews
+        .map((r) =>
+          Math.max(
+            0,
+            ((r.completedAt?.getTime() ?? r.createdAt.getTime()) -
+              r.createdAt.getTime()) /
+              3_600_000
+          )
+        )
+        .sort((a, b) => a - b);
+      const mid = Math.floor(durations.length / 2);
+      medianFixHours = Math.round(durations[mid] * 10) / 10;
+    }
+
+    for (const f of findings) {
+      ruleCounts.set(f.ruleId, (ruleCounts.get(f.ruleId) ?? 0) + 1);
+    }
   } catch {
     // Fallback to zero counts when DB has no rows
   }
@@ -193,6 +228,11 @@ async function AnalyticsContent() {
   const totalFindings = errorCount + warningCount + suggestionCount;
   const dismissalRate =
     totalFindings > 0 ? Math.round((dismissedCount / totalFindings) * 100) : 0;
+  const fixAcceptanceRate =
+    totalFindings > 0 ? Math.round((fixedCount / totalFindings) * 100) : 0;
+  const repeatRules = Array.from(ruleCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
 
   const topLanguages = Array.from(languageCounts.entries())
     .sort((a, b) => b[1] - a[1])
@@ -327,6 +367,63 @@ async function AnalyticsContent() {
             })}
           </div>
         </div>
+      </div>
+
+      {/* Team & Fix Analytics */}
+      <div className="rounded-xl bg-card border border-border p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[16px] font-semibold text-ink">
+            Team &amp; Fix Analytics
+          </h3>
+          <span className="text-[12px] text-muted-foreground tabular-nums">
+            {fixedCount} fixed of {totalFindings} findings
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-lg bg-background border border-border p-4 space-y-1">
+            <span className="text-[12px] font-medium text-muted-foreground">
+              Fix Acceptance Rate
+            </span>
+            <p className="text-[22px] font-bold text-ink tabular-nums">
+              {fixAcceptanceRate}%
+            </p>
+          </div>
+          <div className="rounded-lg bg-background border border-border p-4 space-y-1">
+            <span className="text-[12px] font-medium text-muted-foreground">
+              Median Time to Fix
+            </span>
+            <p className="text-[22px] font-bold text-ink tabular-nums">
+              {medianFixHours}h
+            </p>
+          </div>
+          <div className="rounded-lg bg-background border border-border p-4 space-y-1">
+            <span className="text-[12px] font-medium text-muted-foreground">
+              Top Repeat Rule
+            </span>
+            <p className="text-[14px] font-semibold text-ink truncate">
+              {repeatRules[0]?.[0] ?? "No repeat findings yet"}
+            </p>
+          </div>
+        </div>
+
+        {repeatRules.length > 0 ? (
+          <div className="space-y-2 pt-2">
+            <p className="text-[13px] font-medium text-ink">
+              Repeat Findings by Rule
+            </p>
+            <div className="space-y-2">
+              {repeatRules.map(([ruleId, count]) => (
+                <div key={ruleId} className="flex items-center justify-between text-[13px]">
+                  <code className="text-foreground">{ruleId}</code>
+                  <span className="text-muted-foreground tabular-nums">
+                    {count} {count === 1 ? "finding" : "findings"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
