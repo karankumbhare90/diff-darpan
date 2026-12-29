@@ -36,7 +36,7 @@ export function formatGroupedReviewComment(
     if (item.postToGitHub && item.explanation) {
       lines.push(`  - *Why:* ${item.explanation}`);
       if (item.suggestedFix) {
-        lines.push("  ```tsx", `  ${item.suggestedFix}`, "  ```");
+        lines.push("  ```suggestion", `  ${item.suggestedFix}`, "  ```");
       }
     }
   }

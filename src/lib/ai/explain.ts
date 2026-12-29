@@ -36,6 +36,49 @@ export function parseAiExplanation(rawJson: string): AiExplanation | null {
   }
 }
 
+const DETERMINISTIC_FIXES: Record<
+  string,
+  { explanation: string; suggestedFix: string }
+> = {
+  "react-hooks/exhaustive-deps": {
+    explanation:
+      "Include all referenced reactive values in the hook dependency array to avoid stale closures.",
+    suggestedFix: "// Add missing dependencies to the dependency array: [dep1, dep2]",
+  },
+  "react/no-array-index-key": {
+    explanation:
+      "Using array indices as keys can break component state when items are reordered or removed. Use a stable unique ID instead.",
+    suggestedFix: "key={item.id}",
+  },
+  "security/no-dangerously-set-innerhtml": {
+    explanation:
+      "Rendering raw HTML with dangerouslySetInnerHTML exposes the app to XSS. Sanitize with DOMPurify or render plain JSX.",
+    suggestedFix: "{/* Render sanitized content or plain text instead of dangerouslySetInnerHTML */}",
+  },
+  "a11y/img-alt": {
+    explanation:
+      "Images must have descriptive alt text for screen readers (or alt=\"\" for decorative images).",
+    suggestedFix: '<img src={src} alt="Descriptive text" />',
+  },
+  "typescript/no-explicit-any": {
+    explanation:
+      "Avoid `any` as it disables type checking. Use `unknown` or a specific interface.",
+    suggestedFix: "unknown",
+  },
+};
+
+function getDeterministicFix(finding: Finding): {
+  explanation: string;
+  suggestedFix: string;
+} {
+  return (
+    DETERMINISTIC_FIXES[finding.ruleId] ?? {
+      explanation: finding.message,
+      suggestedFix: `// Fix ${finding.ruleId} at line ${finding.line}`,
+    }
+  );
+}
+
 export async function explainFindingWithAi(
   finding: Finding,
   codeHunk: string,
@@ -44,11 +87,12 @@ export async function explainFindingWithAi(
   const { redactedCode, redactionCount } = redactSecrets(codeHunk);
 
   if (!provider) {
+    const fallback = getDeterministicFix(finding);
     return {
       finding,
-      explanation: null,
-      suggestedFix: null,
-      confidence: null,
+      explanation: fallback.explanation,
+      suggestedFix: fallback.suggestedFix,
+      confidence: "high",
       aiUsed: false,
       postToGitHub: true,
       redactionCount,
@@ -64,11 +108,12 @@ export async function explainFindingWithAi(
     const validated = parseAiExplanation(raw);
 
     if (!validated) {
+      const fallback = getDeterministicFix(finding);
       return {
         finding,
-        explanation: null,
-        suggestedFix: null,
-        confidence: null,
+        explanation: fallback.explanation,
+        suggestedFix: fallback.suggestedFix,
+        confidence: "high",
         aiUsed: false,
         postToGitHub: true,
         redactionCount,
@@ -85,11 +130,12 @@ export async function explainFindingWithAi(
       redactionCount,
     };
   } catch {
+    const fallback = getDeterministicFix(finding);
     return {
       finding,
-      explanation: null,
-      suggestedFix: null,
-      confidence: null,
+      explanation: fallback.explanation,
+      suggestedFix: fallback.suggestedFix,
+      confidence: "high",
       aiUsed: false,
       postToGitHub: true,
       redactionCount,
